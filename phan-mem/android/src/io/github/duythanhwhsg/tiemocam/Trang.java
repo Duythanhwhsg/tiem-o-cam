@@ -22,6 +22,8 @@ import java.io.IOException;
 /** Mở Tiệm Ổ Cắm trong app. Có mạng thì lấy bản mới nhất, mất mạng thì dùng bản kèm trong app. */
 public class Trang extends Activity {
     static final String GOC = "https://duythanhwhsg.github.io/tiem-o-cam/";
+    /** Địa chỉ trước khi tách kho, dùng khi trang mới chưa mở. */
+    static final String CU = "https://duythanhwhsg.github.io/webcanhan/tiem-o-cam/";
     WebView w;
 
     boolean coMang() {
@@ -32,8 +34,9 @@ public class Trang extends Activity {
 
     static String duongDan(Uri u) {
         String s = u.buildUpon().clearQuery().fragment(null).build().toString();
-        if (!s.startsWith(GOC)) return null;
-        String p = Uri.decode(s.substring(GOC.length()));
+        String g = s.startsWith(GOC) ? GOC : s.startsWith(CU) ? CU : null;
+        if (g == null) return null;
+        String p = Uri.decode(s.substring(g.length()));
         return p.isEmpty() ? "index.html" : p;
     }
 
@@ -72,6 +75,11 @@ public class Trang extends Activity {
             // Có từ Android 7, android.jar dùng để biên dịch cũ hơn nên không ghi @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) {
                 return moNgoai(q.getUrl());
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView v, WebResourceRequest q, WebResourceResponse r) {
+                if (q.isForMainFrame() && q.getUrl().toString().startsWith(GOC)) v.loadUrl(CU);
             }
 
             @Override

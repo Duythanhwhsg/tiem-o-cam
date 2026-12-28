@@ -21,7 +21,7 @@ fn trong_app(u: &Url) -> bool {
         "tauri" | "about" => true,
         "http" | "https" => match u.host_str() {
             Some("tauri.localhost") => true,
-            Some(h) if h == MAY_CHU => matches!(u.path(), "/tiem-o-cam/" | "/tiem-o-cam/index.html"),
+            Some(h) if h == MAY_CHU => matches!(u.path(), "/tiem-o-cam/" | "/tiem-o-cam/index.html" | "/webcanhan/tiem-o-cam/" | "/webcanhan/tiem-o-cam/index.html"),
             _ => false,
         },
         _ => false,
@@ -50,7 +50,7 @@ fn main() {
                 .inner_size(1180.0, 800.0)
                 .min_inner_size(360.0, 560.0)
                 .center()
-                .initialization_script("window.TRONG_APP = true; document.documentElement?.classList.add('trongapp'); addEventListener('DOMContentLoaded', () => document.querySelectorAll('a.tai').forEach(a => a.remove()));")
+                .initialization_script("window.TRONG_APP = true; document.documentElement?.classList.add('trongapp'); addEventListener('DOMContentLoaded', () => { if (location.protocol === 'https:' && location.pathname.startsWith('/tiem-o-cam/') && !document.getElementById('app')) location.replace('https://duythanhwhsg.github.io/webcanhan/tiem-o-cam/'); document.querySelectorAll('a.tai').forEach(a => a.remove()); });")
                 .on_navigation(|u| { let ok = trong_app(u); if !ok { mo_ngoai(u) } ok })
                 .on_new_window(|u, _| { mo_ngoai(&u); NewWindowResponse::Deny })
                 .build()?;
@@ -66,7 +66,7 @@ mod tests {
     #[test]
     fn chi_trang_chinh_o_trong_app() {
         for (s, ok) in [
-            (TRANG, true), ("https://duythanhwhsg.github.io/tiem-o-cam/#sp-nx30", true), ("tauri://localhost/index.html", true), ("http://tauri.localhost/", true),
+            (TRANG, true), ("https://duythanhwhsg.github.io/tiem-o-cam/#sp-nx30", true), ("https://duythanhwhsg.github.io/webcanhan/tiem-o-cam/", true), ("tauri://localhost/index.html", true), ("http://tauri.localhost/", true),
             ("https://duythanhwhsg.github.io/webcanhan/quan-ly-nhan-su/", false), ("https://duythanhwhsg.github.io/webcanhan/", false), ("https://shop.tiktok.com/vn/pdp/1731318560699549485", false), ("https://shopee.vn/product/1454455021/56502939507", false), ("https://duythanhwhsg.github.io/tiem-o-cam/tai-app/", false),
             ("https://duythanhwhsg.github.io.example.com/tiem-o-cam/", false),
         ] { assert_eq!(trong_app(&s.parse().unwrap()), ok, "{s}"); }
